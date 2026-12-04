@@ -114,6 +114,7 @@ em { font-style: italic; }
 .tape { list-style: none; margin: clamp(2.5rem, 5vw, 4rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); position: relative; }
 .tape::before { content: ''; position: absolute; top: 22px; left: 0; right: 0; height: 14px; border-top: 1px solid var(--champagne-deep); background: repeating-linear-gradient(90deg, var(--champagne-deep) 0 1px, transparent 1px 12px) top / 100% 6px no-repeat, repeating-linear-gradient(90deg, var(--champagne-deep) 0 1px, transparent 1px 60px) top / 100% 14px no-repeat; opacity: .55; }
 .tape li { position: relative; padding-top: 4.4rem; }
+.tape.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 980px; }
 .tick { position: absolute; top: 0; left: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--ivory); border: 1px solid var(--champagne-deep); font: 400 1.35rem/1 var(--display); color: var(--champagne-deep); }
 .tape h3 { margin-bottom: .6rem; }
 .tape p { color: var(--charcoal-soft); max-width: 32ch; margin-bottom: 1.1rem; }
@@ -304,6 +305,7 @@ input[type=range] { padding: 0; min-height: 0; accent-color: var(--charcoal); bo
   .tape { grid-template-columns: 1fr; gap: 2.4rem; padding-left: 4.2rem; }
   .tape::before { top: 0; bottom: 0; left: 22px; right: auto; width: 14px; height: auto; border-top: 0; border-left: 1px solid var(--champagne-deep); background: repeating-linear-gradient(180deg, var(--champagne-deep) 0 1px, transparent 1px 12px) left / 6px 100% no-repeat, repeating-linear-gradient(180deg, var(--champagne-deep) 0 1px, transparent 1px 60px) left / 14px 100% no-repeat; }
   .tape li { padding-top: 0; }
+  .tape.two { grid-template-columns: 1fr; }
   .tick { left: -4.2rem; }
   .modelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem .8rem; }
   .showcase { gap: 2rem .8rem; }

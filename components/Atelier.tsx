@@ -6,8 +6,10 @@ import Icon from './Icons';
 import Booking from './Booking';
 import Admin from './Admin';
 import TryOn from './TryOn';
+import {tryOnMode} from './tryOnRules';
 
-type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, open: (id?: string) => void};
+// tryOn: whether any model can be tried on; when false every try-on entry point is hidden.
+type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, open: (id?: string) => void, tryOn: boolean};
 
 const address = <>Yayla Mahallesi, Cumhuriyet Caddesi No. 25/3<br/>Merkez, Isparta</>;
 
@@ -40,28 +42,21 @@ function Card({m, favorites, toggle, size = 'regular'}: {m: Model, favorites: st
   </article>;
 }
 
-function Journey({open}: {open: () => void}) {
+function Journey({open, tryOn}: {open: () => void, tryOn: boolean}) {
+  const steps = [
+    {title: 'Seçin', text: 'Koleksiyonda size yakın gelen silüeti bulun, beğendiklerinizi kalbe dokunarak saklayın.', action: <a className="under" href="/koleksiyon">Koleksiyonu keşfet</a>},
+    ...(tryOn ? [{title: 'Üzerinizde görün', text: 'Tam boy bir fotoğrafınızla gelinliğin üzerinizde nasıl durduğuna ilk bakışı atın.', action: <button className="under" onClick={open}>Sanal denemeyi aç</button>}] : []),
+    {title: 'Provaya gelin', text: 'Seçtiğiniz modeli Isparta’daki atölyemizde, aynanın karşısında birlikte deneyelim.', action: <a className="under" href="/randevu">Prova randevusu al</a>}
+  ];
   return <section className="journey wrap" aria-labelledby="journeyTitle">
-    <h2 id="journeyTitle">Gelinliğinizi bulmanın üç adımı</h2>
-    <ol className="tape">
-      <li>
-        <span className="tick" aria-hidden="true">1</span>
-        <h3>Seçin</h3>
-        <p>Koleksiyonda size yakın gelen silüeti bulun, beğendiklerinizi kalbe dokunarak saklayın.</p>
-        <a className="under" href="/koleksiyon">Koleksiyonu keşfet</a>
-      </li>
-      <li>
-        <span className="tick" aria-hidden="true">2</span>
-        <h3>Üzerinizde görün</h3>
-        <p>Tam boy bir fotoğrafınızla gelinliğin üzerinizde nasıl durduğuna ilk bakışı atın.</p>
-        <button className="under" onClick={open}>Sanal denemeyi aç</button>
-      </li>
-      <li>
-        <span className="tick" aria-hidden="true">3</span>
-        <h3>Provaya gelin</h3>
-        <p>Seçtiğiniz modeli Isparta’daki atölyemizde, aynanın karşısında birlikte deneyelim.</p>
-        <a className="under" href="/randevu">Prova randevusu al</a>
-      </li>
+    <h2 id="journeyTitle">Gelinliğinizi bulmanın {steps.length === 3 ? 'üç' : 'iki'} adımı</h2>
+    <ol className={'tape' + (steps.length === 2 ? ' two' : '')}>
+      {steps.map((s, i) => <li key={s.title}>
+        <span className="tick" aria-hidden="true">{i + 1}</span>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+        {s.action}
+      </li>)}
     </ol>
   </section>;
 }
@@ -80,12 +75,14 @@ function Home(a: Actions) {
         <p className="heroIntro">Her aşk hikâyesi eşsizdir. Sizin hikâyenize eşlik edecek gelinliği birlikte keşfedelim.</p>
         <div className="buttons">
           <a href="/koleksiyon" className="btn ivory">Koleksiyonu keşfet</a>
-          <button className="btn glass" onClick={() => open()}>Üzerimde gör</button>
+          {a.tryOn
+            ? <button className="btn glass" onClick={() => open()}>Üzerimde gör</button>
+            : <a href="/randevu" className="btn glass">Prova randevusu al</a>}
         </div>
       </div>
     </section>
 
-    <Journey open={() => open()}/>
+    <Journey open={() => open()} tryOn={a.tryOn}/>
 
     <section className="wrap section" id="secki" aria-labelledby="seckiTitle">
       <div className="sectionHead">
@@ -102,9 +99,15 @@ function Home(a: Actions) {
     <section className="editorial">
       <div className="edPhoto"><img src={src('/images/atelier.webp')} loading="lazy" alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken"/></div>
       <div className="edText">
-        <h2>Gelinliği önce fotoğrafınızda görün.</h2>
-        <p>Tam boy bir fotoğraf yükleyin, seçtiğiniz model üzerinizde dijital olarak canlansın. Sonuç bir ön izlemedir; asıl karar provada, kumaşa dokunarak verilir.</p>
-        <button className="btn dark" onClick={() => open()}>Sanal denemeyi aç</button>
+        {a.tryOn ? <>
+          <h2>Gelinliği önce fotoğrafınızda görün.</h2>
+          <p>Tam boy bir fotoğraf yükleyin, seçtiğiniz model üzerinizde dijital olarak canlansın. Sonuç bir ön izlemedir; asıl karar provada, kumaşa dokunarak verilir.</p>
+          <button className="btn dark" onClick={() => open()}>Sanal denemeyi aç</button>
+        </> : <>
+          <h2>Asıl karar provada verilir.</h2>
+          <p>Bir gelinliğin ağırlığını, kumaşın dokusunu ve eteğin adımlarınıza verdiği karşılığı fotoğraf göstermez. Beğendiğiniz modelleri atölyede, aynanın karşısında birlikte deneyelim.</p>
+          <a href="/randevu" className="btn dark">Prova randevusu al</a>
+        </>}
       </div>
     </section>
 
@@ -192,8 +195,8 @@ function Product({m, ...a}: Actions & {m: Model}) {
         {m.concept && <p className="hint">Bu görseller bir tasarım konseptini gösterir. Provanızda stil referansı olarak kullanabilirsiniz.</p>}
         {m.aiVisuals && <p className="hint">Manken üzerindeki görseller, gelinliğin gerçek fotoğrafından yapay zekâ ile hazırlanmıştır. Gelinliğin mağazadaki hâlini galerinin son karesinde görebilirsiniz. Kumaş ve ölçü ayrıntılarını provada birlikte inceleyelim.</p>}
         <div className="stack actions">
-          <button className="btn dark" onClick={() => a.open(m.id)}>Üzerimde gör</button>
-          <a href={'/randevu?model=' + m.id} className="btn line">Bu model için randevu al</a>
+          {tryOnMode(a.data, m) && <button className="btn dark" onClick={() => a.open(m.id)}>Üzerimde gör</button>}
+          <a href={'/randevu?model=' + m.id} className={'btn ' + (tryOnMode(a.data, m) ? 'line' : 'dark')}>Bu model için randevu al</a>
           <button className="favText" aria-pressed={liked} onClick={() => a.toggle(m.id)}>
             <Icon name="heart" size={18} filled={liked}/>{liked ? 'Favorilerinizde' : 'Favorilere ekle'}
           </button>
@@ -251,9 +254,9 @@ function Privacy({d}: {d: Data}) {
     <h2>Prova randevusu</h2>
     <p>Randevu formuna yazdığınız ad, soyad, telefon, model, seçilen saat ve isteğe bağlı düğün tarihi, talebinizi almak, planlamak ve durumunu bildirmek için işlenir. Dayanak, KVKK 5/2(c) kapsamında talebiniz üzerine sözleşmenin kurulması veya ifasıyla doğrudan ilgili işlemlerdir. Kayıtlara yalnızca işletme yöneticisi erişir. Yeni talepler işletmenin e-posta adresine bildirim olarak iletilebilir. Randevu tarihinden 180 gün sonra kayıtlar silinir.</p>
     <h2>Sanal deneme için fotoğraf</h2>
-    <p>Sanal deneme isteğe bağlıdır. Ücretsiz deneysel provada fotoğrafınız, ayrı izin kutusunu işaretleyip oluştur düğmesine bastığınızda, gelinlik görseliyle birlikte tarayıcınızdan doğrudan Hugging Face üzerindeki FASHN demosuna gönderilir. Fotoğraf ve sonuç bu sitenin veritabanına yazılmaz. Demo dosyalarına bağlantıya sahip kişilerce erişilebilir; saklama süresini ve silinmesini Hugging Face ve demo işletmecisi yönetir. “Sonucu bu cihazdan kaldır” seçeneği yalnızca bu tarayıcıdaki sonucu kaldırır.</p>
-    <p>Bu işlem sırasında fotoğrafınız yurt dışındaki bir sağlayıcıya aktarılır. Sıra, kullanım kotası ve hizmetin erişilebilirliği sağlayıcının koşullarına bağlıdır. <a className="under" href="https://huggingface.co/privacy" target="_blank" rel="noreferrer">Hugging Face gizlilik koşulları</a></p>
-    <p>{d.transfer || 'İşletmeye özel bir yapay zekâ sağlayıcısı etkinleştirildiğinde sağlayıcının adı, aktarım ve saklama bilgileri burada ayrıca belirtilir.'}</p>
+    {d.freeTryOn ? <><p>Sanal deneme isteğe bağlıdır. Ücretsiz deneysel provada fotoğrafınız, ayrı izin kutusunu işaretleyip oluştur düğmesine bastığınızda, gelinlik görseliyle birlikte tarayıcınızdan doğrudan Hugging Face üzerindeki FASHN demosuna gönderilir. Fotoğraf ve sonuç bu sitenin veritabanına yazılmaz. Demo dosyalarına bağlantıya sahip kişilerce erişilebilir; saklama süresini ve silinmesini Hugging Face ve demo işletmecisi yönetir. “Sonucu bu cihazdan kaldır” seçeneği yalnızca bu tarayıcıdaki sonucu kaldırır.</p>
+    <p>Bu işlem sırasında fotoğrafınız yurt dışındaki bir sağlayıcıya aktarılır. Sıra, kullanım kotası ve hizmetin erişilebilirliği sağlayıcının koşullarına bağlıdır. <a className="under" href="https://huggingface.co/privacy" target="_blank" rel="noreferrer">Hugging Face gizlilik koşulları</a></p></> : <p>Sitede şu anda sanal deneme sunulmuyor; bu nedenle fotoğrafınız istenmez ve işlenmez.</p>}
+    {d.transfer && <p>{d.transfer}</p>}
     <h2>WhatsApp ve ölçüm</h2>
     <p>WhatsApp bağlantılarına dokunduğunuzda kendi WhatsApp uygulamanıza geçersiniz; mesajı siz gönderirsiniz. {d.notifications ? 'İsteğe bağlı WhatsApp bildirimini seçerseniz ad, telefon, prova saati ve durum onaylı bir şablonla Meta hizmetine iletilir.' : 'Otomatik WhatsApp bildirimi şu anda kullanılmıyor.'} Ölçüm etkinse Google Analytics ve Meta Pixel yalnızca izin vermeniz hâlinde yüklenir. Form alanları, takip kodu ve fotoğraflar ölçüm verisine eklenmez.</p>
     <h2>Haklarınız</h2>
@@ -334,7 +337,8 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
     event('favorite_interaction');
   }
   const open = (id?: string) => { setTrial(id || ''); setMenu(false); };
-  const a = {data, favorites, toggle, open};
+  const tryOn = data.models.some(m => tryOnMode(data, m) !== null);
+  const a = {data, favorites, toggle, open, tryOn};
   const [base, query] = route.split('?');
   const [section, sub] = base.split('/').filter(Boolean);
   const m = data.models.find(x => x.id === sub);
@@ -358,7 +362,7 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
         <button className="menuBtn iconBtn" aria-label={menu ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon name={menu ? 'close' : 'menu'}/></button>
         <nav className="navL" aria-label="Ana menü">
           <a href="/koleksiyon" aria-current={section === 'koleksiyon' ? 'page' : undefined}>Koleksiyon</a>
-          <button onClick={() => open()}>Sanal deneme</button>
+          {tryOn && <button onClick={() => open()}>Sanal deneme</button>}
           <a href="/hikayeler" aria-current={section === 'hikayeler' ? 'page' : undefined}>Atölye günlüğü</a>
         </nav>
         <a href="/" className="brand" aria-label="By Erdoğan ana sayfa"><Wordmark light={isHome && !menu}/></a>
@@ -369,7 +373,7 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
       </div>
       {menu && <nav className="mobileNav" aria-label="Mobil menü">
         <a href="/koleksiyon">Koleksiyon</a>
-        <button onClick={() => open()}>Sanal deneme</button>
+        {tryOn && <button onClick={() => open()}>Sanal deneme</button>}
         <a href="/favoriler">Favorilerim{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}</a>
         <a href="/hikayeler">Atölye günlüğü</a>
         <a href="/randevu">Randevu al</a>
@@ -384,6 +388,6 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
       </div>
       <div className="wrap footerBottom"><span>By Erdoğan Gelinlik, Isparta</span><Metrics d={data}/><a href="/yonetim">Atölye girişi</a></div>
     </footer>
-    {trial !== null && <TryOn data={data} initial={trial} close={() => setTrial(null)} favorites={favorites} toggle={toggle}/>}
+    {tryOn && trial !== null && <TryOn data={data} initial={trial} close={() => setTrial(null)} favorites={favorites} toggle={toggle}/>}
   </>;
 }

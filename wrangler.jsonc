@@ -19,6 +19,8 @@
   "r2_buckets": [{"binding": "BUCKET", "bucket_name": "by-erdogan-gelinlik-media"}],
   "vars": {
     // Daily cap on paid AI try-ons across all visitors (cost control).
-    "TRYON_DAILY_LIMIT": "10"
+    "TRYON_DAILY_LIMIT": "10",
+    // Virtual try-on is switched off: hides every try-on entry point on the site.
+    "FREE_TRYON": "off"
   }
 }

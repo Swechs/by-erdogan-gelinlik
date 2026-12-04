@@ -14,9 +14,24 @@ type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, o
 
 const address = <>{business.street}<br/>{business.district}, {business.city}</>;
 
-function Wordmark({light = false}: {light?: boolean}) {
-  // Same mark as the original logo, in one tone to sit within the ivory/charcoal palette.
-  return <img className="wordmark" src={src(light ? '/images/logo-ivory.png' : '/images/logo-charcoal.png')} width={420} height={97} alt="by erdoğan"/>;
+function Wordmark() {
+  // The original logo in its own green, on a transparent background.
+  return <img className="wordmark" src={src('/images/logo-green.png')} width={420} height={97} alt="by erdoğan"/>;
+}
+
+const directions = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(business.name + ' ' + business.city);
+
+function Services() {
+  const names = ['Gelinlik', 'Nişanlık', 'Kaftan', 'Kınalık', 'Abiye', 'Damatlık'];
+  return <section className="services" aria-labelledby="servicesTitle">
+    <div className="wrap servicesInner">
+      <div>
+        <h2 id="servicesTitle">Atölyede hazırlananlar</h2>
+        <p>Gelinliğin yanında nişan, kına ve düğün gününüz için de özel dikim çalışıyoruz. Seçenekleri provada birlikte konuşalım.</p>
+      </div>
+      <ul>{names.map(n => <li key={n}>{n}</li>)}</ul>
+    </div>
+  </section>;
 }
 
 function ConceptNote({models}: {models: Model[]}) {
@@ -97,6 +112,8 @@ function Home(a: Actions) {
       <ConceptNote models={data.models}/>
     </section>
 
+    <Services/>
+
     <section className="editorial">
       <div className="edPhoto"><img src={src('/images/atelier.webp')} loading="lazy" alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken"/></div>
       <div className="edText">
@@ -135,6 +152,7 @@ function Visit() {
           <a href="/randevu" className="btn ivory">Prova randevusu al</a>
           <a href={wa} target="_blank" rel="noreferrer" className="btn glass">WhatsApp’tan yazın</a>
         </div>
+        <a className="under directions" href={directions} target="_blank" rel="noreferrer">Yol tarifi al</a>
       </div>
     </div>
   </section>;
@@ -367,7 +385,7 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
           {tryOn && <button onClick={() => open()}>Sanal deneme</button>}
           <a href="/hikayeler" aria-current={section === 'hikayeler' ? 'page' : undefined}>Atölye günlüğü</a>
         </nav>
-        <a href="/" className="brand" aria-label="By Erdoğan ana sayfa"><Wordmark light={isHome && !menu}/></a>
+        <a href="/" className="brand" aria-label="By Erdoğan ana sayfa"><Wordmark/></a>
         <div className="navR">
           <a className="navFav" href="/favoriler" aria-label={'Favoriler, ' + favorites.length + ' model'}><Icon name="heart" size={20}/>{favorites.length > 0 && <sup>{favorites.length}</sup>}</a>
           <a className="navBooking" href="/randevu">Randevu al</a>

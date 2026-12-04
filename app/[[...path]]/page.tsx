@@ -48,7 +48,7 @@ function structuredData(d: Data, section: string, id?: string) {
     url: siteUrl() + '/',
     telephone: business.phone,
     image: absolute(d.content.hero),
-    logo: absolute('/images/logo-charcoal.png'),
+    logo: absolute('/images/logo-green.png'),
     address: {'@type': 'PostalAddress', streetAddress: business.street, addressLocality: business.district, addressRegion: business.city, postalCode: business.postalCode, addressCountry: 'TR'},
     openingHoursSpecification: business.hours.map(h => ({'@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes})),
     sameAs: [business.instagram]

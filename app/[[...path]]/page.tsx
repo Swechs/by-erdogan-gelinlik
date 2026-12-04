@@ -1,19 +1,22 @@
 import {notFound} from 'next/navigation';
 import {publicData} from '../../lib/backend';
 import {business, siteUrl} from '../../lib/business';
+import {faqs, about} from '../../lib/content';
 import Atelier from '../../components/Atelier';
 import type {Metadata} from 'next';
 import type {Data, Model} from '../../components/types';
 export const dynamic = 'force-dynamic';
 type P = {params: Promise<{path?: string[]}>, searchParams: Promise<{model?: string}>};
 
-const titles: Record<string, string> = {koleksiyon: 'Gelinlik Koleksiyonu', hikayeler: 'Atölye Günlüğü', favoriler: 'Favoriler', randevu: 'Prova Randevusu', gizlilik: 'Gizlilik ve KVKK', yonetim: 'Atölye Yönetimi'};
+const titles: Record<string, string> = {koleksiyon: 'Gelinlik Koleksiyonu', hikayeler: 'Atölye Günlüğü', favoriler: 'Favoriler', randevu: 'Prova Randevusu', gizlilik: 'Gizlilik ve KVKK', yonetim: 'Atölye Yönetimi', hakkimizda: 'Hakkımızda', sss: 'Sıkça Sorulan Sorular'};
 const descriptions: Record<string, string> = {
   '': 'Isparta’da özel dikim gelinlik, nişanlık ve kaftan. By Erdoğan koleksiyonunu inceleyin, Cumhuriyet Caddesi’ndeki atölyemizde prova randevusu alın.',
   koleksiyon: 'By Erdoğan gelinlik koleksiyonu: prenses ve A kesim modelleri önden, yandan ve arkadan inceleyin, beğendiğiniz model için Isparta’da prova randevusu alın.',
   hikayeler: 'Kumaşlar, silüetler ve prova günü üzerine By Erdoğan atölye notları.',
   randevu: 'Isparta’daki By Erdoğan atölyesinde gelinlik provası için randevu alın. ' + business.hoursLabel + '.',
-  gizlilik: 'By Erdoğan Gelinlik gizlilik ve KVKK aydınlatma metni.'
+  gizlilik: 'By Erdoğan Gelinlik gizlilik ve KVKK aydınlatma metni.',
+  hakkimizda: about.lead + ' Gelinlik, nişanlık, kaftan, kınalık, abiye ve damatlık için özel dikim.',
+  sss: 'By Erdoğan Gelinlik hakkında sık sorulanlar: adres, çalışma saatleri, randevu, özel dikim ve fiyat bilgisi.'
 };
 const absolute = (path: string) => path.startsWith('http') ? path : siteUrl() + path;
 const modelTitle = (m: Model) => m.name + ' ' + m.silhouette + ' Gelinlik';
@@ -51,9 +54,19 @@ function structuredData(d: Data, section: string, id?: string) {
     logo: absolute('/images/logo-green.png'),
     address: {'@type': 'PostalAddress', streetAddress: business.street, addressLocality: business.district, addressRegion: business.city, postalCode: business.postalCode, addressCountry: 'TR'},
     openingHoursSpecification: business.hours.map(h => ({'@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes})),
-    sameAs: [business.instagram]
+    sameAs: [business.instagram],
+    hasMap: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(business.name + ' ' + business.city),
+    areaServed: {'@type': 'City', name: business.city},
+    knowsAbout: ['gelinlik', 'özel dikim gelinlik', 'nişanlık', 'kaftan', 'kınalık', 'abiye', 'damatlık'],
+    hasOfferCatalog: {'@type': 'OfferCatalog', name: 'Atölye hizmetleri', itemListElement: business.services.map(name => ({'@type': 'Offer', itemOffered: {'@type': 'Service', name}}))},
+    potentialAction: {'@type': 'ReserveAction', target: siteUrl() + '/randevu', name: 'Prova randevusu talebi'}
   };
-  const graph: object[] = [store];
+  const graph: object[] = [store, {'@type': 'WebSite', '@id': siteUrl() + '/#site', url: siteUrl() + '/', name: business.name, inLanguage: 'tr-TR', publisher: {'@id': siteUrl() + '/#atolye'}}];
+  // FAQ answers on the home page (first four) and the FAQ page (all), matching what is visible there.
+  const shown = section === 'sss' ? faqs : !section ? faqs.slice(0, 4) : [];
+  if (shown.length) graph.push({'@type': 'FAQPage', mainEntity: shown.map(f => ({'@type': 'Question', name: f.q, acceptedAnswer: {'@type': 'Answer', text: f.a}}))});
+  if (section === 'hakkimizda') graph.push({'@type': 'AboutPage', name: about.title, url: siteUrl() + '/hakkimizda', about: {'@id': siteUrl() + '/#atolye'}});
+  if (section === 'koleksiyon' && !id) graph.push({'@type': 'CollectionPage', name: 'Gelinlik Koleksiyonu', url: siteUrl() + '/koleksiyon', hasPart: d.models.map(m => ({'@type': 'ItemPage', name: modelTitle(m), url: siteUrl() + '/koleksiyon/' + m.id}))});
   const m = section === 'koleksiyon' ? d.models.find(x => x.id === id) : undefined;
   if (m) graph.push({
     '@type': 'ItemPage',

@@ -8,6 +8,7 @@ import Admin from './Admin';
 import TryOn from './TryOn';
 import {tryOnMode} from './tryOnRules';
 import {business} from '../lib/business';
+import {faqs, about} from '../lib/content';
 
 // tryOn: whether any model can be tried on; when false every try-on entry point is hidden.
 type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, open: (id?: string) => void, tryOn: boolean};
@@ -58,23 +59,67 @@ function Card({m, favorites, toggle, size = 'regular'}: {m: Model, favorites: st
   </article>;
 }
 
-function Journey({open, tryOn}: {open: () => void, tryOn: boolean}) {
-  const steps = [
-    {title: 'Seçin', text: 'Koleksiyonda size yakın gelen silüeti bulun, beğendiklerinizi kalbe dokunarak saklayın.', action: <a className="under" href="/koleksiyon">Koleksiyonu keşfet</a>},
-    ...(tryOn ? [{title: 'Üzerinizde görün', text: 'Tam boy bir fotoğrafınızla gelinliğin üzerinizde nasıl durduğuna ilk bakışı atın.', action: <button className="under" onClick={open}>Sanal denemeyi aç</button>}] : []),
-    {title: 'Provaya gelin', text: 'Seçtiğiniz modeli Isparta’daki atölyemizde, aynanın karşısında birlikte deneyelim.', action: <a className="under" href="/randevu">Prova randevusu al</a>}
-  ];
-  return <section className="journey wrap" aria-labelledby="journeyTitle">
-    <h2 id="journeyTitle">Gelinliğinizi bulmanın {steps.length === 3 ? 'üç' : 'iki'} adımı</h2>
-    <ol className={'tape' + (steps.length === 2 ? ' two' : '')}>
-      {steps.map((s, i) => <li key={s.title}>
-        <span className="tick" aria-hidden="true">{i + 1}</span>
-        <h3>{s.title}</h3>
-        <p>{s.text}</p>
-        {s.action}
-      </li>)}
-    </ol>
+// Address, hours and contact in one place: what a bride needs before visiting (and what local search reads).
+function VisitStrip() {
+  const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  return <section className="visitStrip wrap" aria-labelledby="visitTitle">
+    <h2 id="visitTitle">Atölyeyi ziyaret edin</h2>
+    <div className="visitCols">
+      <div>
+        <h3>Adres</h3>
+        <p>{address}</p>
+        <a className="under" href={directions} target="_blank" rel="noreferrer">Yol tarifi al</a>
+      </div>
+      <div>
+        <h3>Çalışma saatleri</h3>
+        <table className="hours"><tbody>
+          {days.map(d => <tr key={d}><th scope="row">{d}</th><td>09.30 – 18.00</td></tr>)}
+          <tr><th scope="row">Pazar</th><td>Kapalı</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>İletişim</h3>
+        <p><a href={'tel:' + business.phone}>{business.phoneLabel}</a></p>
+        <div className="linkcol">
+          <a className="under" href={wa} target="_blank" rel="noreferrer">WhatsApp’tan yazın</a>
+          <a className="under" href={ig} target="_blank" rel="noreferrer">Instagram</a>
+          <a className="under" href="/randevu">Prova talebi gönderin</a>
+        </div>
+      </div>
+    </div>
   </section>;
+}
+
+function FaqList({items}: {items: {q: string, a: string}[]}) {
+  return <div className="faq">{items.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>;
+}
+
+function Faq() {
+  return <main className="wrap innerPage narrowPage">
+    <a className="crumb" href="/">Ana sayfa</a>
+    <header className="pageHead"><h1>Sıkça sorulan sorular</h1><p className="lead">Randevu, adres, saatler ve koleksiyon hakkında merak edilenler.</p></header>
+    <FaqList items={faqs}/>
+    <p className="faqMore">Sorunuzun cevabı burada yoksa <a className="under" href={wa} target="_blank" rel="noreferrer">WhatsApp’tan yazın</a> ya da <a className="under" href={'tel:' + business.phone}>{business.phoneLabel}</a> numarasından arayın.</p>
+  </main>;
+}
+
+function About() {
+  return <main className="wrap innerPage">
+    <a className="crumb" href="/">Ana sayfa</a>
+    <div className="aboutGrid">
+      <div>
+        <h1>{about.title}</h1>
+        <p className="lead">{about.lead}</p>
+        {about.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+        <div className="buttons aboutActions">
+          <a href="/koleksiyon" className="btn dark">Koleksiyonu keşfet</a>
+          <a href="/randevu" className="btn line">Prova talebi gönderin</a>
+        </div>
+      </div>
+      <figure className="aboutPhoto"><img src={src('/images/atelier.webp')} alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken" loading="lazy"/></figure>
+    </div>
+    <VisitStrip/>
+  </main>;
 }
 
 function Home(a: Actions) {
@@ -98,7 +143,6 @@ function Home(a: Actions) {
       </div>
     </section>
 
-    <Journey open={() => open()} tryOn={a.tryOn}/>
 
     <section className="wrap section" id="secki" aria-labelledby="seckiTitle">
       <div className="sectionHead">
@@ -113,6 +157,11 @@ function Home(a: Actions) {
     </section>
 
     <Services/>
+
+    <section className="wrap section homeFaq" aria-labelledby="homeFaqTitle">
+      <div className="sectionHead"><h2 id="homeFaqTitle">Sıkça sorulanlar</h2><a className="under" href="/sss">Tüm sorular</a></div>
+      <FaqList items={faqs.slice(0, 4)}/>
+    </section>
 
     <section className="editorial">
       <div className="edPhoto"><img src={src('/images/atelier.webp')} loading="lazy" alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken"/></div>
@@ -373,6 +422,8 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
   else if (section === 'randevu') body = <Booking data={data} initial={new URLSearchParams(query).get('model') || ''}/>;
   else if (section === 'yonetim') body = <Admin preview={data.preview}/>;
   else if (section === 'gizlilik') body = <Privacy d={data}/>;
+  else if (section === 'hakkimizda') body = <About/>;
+  else if (section === 'sss') body = <Faq/>;
   else body = <main className="wrap innerPage"><h1>Sayfa bulunamadı.</h1><a href="/" className="under">Ana sayfaya dön</a></main>;
 
   return <>
@@ -383,7 +434,8 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
         <nav className="navL" aria-label="Ana menü">
           <a href="/koleksiyon" aria-current={section === 'koleksiyon' ? 'page' : undefined}>Koleksiyon</a>
           {tryOn && <button onClick={() => open()}>Sanal deneme</button>}
-          <a href="/hikayeler" aria-current={section === 'hikayeler' ? 'page' : undefined}>Atölye günlüğü</a>
+          <a href="/hakkimizda" aria-current={section === 'hakkimizda' ? 'page' : undefined}>Hakkımızda</a>
+          <a href="/sss" aria-current={section === 'sss' ? 'page' : undefined}>SSS</a>
         </nav>
         <a href="/" className="brand" aria-label="By Erdoğan ana sayfa"><Wordmark/></a>
         <div className="navR">
@@ -395,6 +447,8 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
         <a href="/koleksiyon">Koleksiyon</a>
         {tryOn && <button onClick={() => open()}>Sanal deneme</button>}
         <a href="/favoriler">Favorilerim{favorites.length > 0 ? ' (' + favorites.length + ')' : ''}</a>
+        <a href="/hakkimizda">Hakkımızda</a>
+        <a href="/sss">Sıkça sorulan sorular</a>
         <a href="/hikayeler">Atölye günlüğü</a>
         <a href="/randevu">Randevu al</a>
       </nav>}
@@ -403,7 +457,7 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
     <footer>
       <div className="wrap footerTop">
         <div className="footBrand"><a href="/" className="brand"><Wordmark/></a><p>{address}</p><p>{business.hoursLabel}<br/><a href={'tel:' + business.phone}>{business.phoneLabel}</a></p></div>
-        <nav aria-label="Site"><a href="/koleksiyon">Koleksiyon</a><a href="/hikayeler">Atölye günlüğü</a><a href="/randevu">Prova randevusu</a><a href="/favoriler">Favoriler</a></nav>
+        <nav aria-label="Site"><a href="/koleksiyon">Koleksiyon</a><a href="/hakkimizda">Hakkımızda</a><a href="/sss">Sıkça sorulan sorular</a><a href="/hikayeler">Atölye günlüğü</a><a href="/randevu">Prova randevusu</a></nav>
         <nav aria-label="İletişim"><a href={ig} target="_blank" rel="noreferrer">Instagram</a><a href={wa} target="_blank" rel="noreferrer">WhatsApp</a><a href="/gizlilik">Gizlilik ve KVKK</a></nav>
       </div>
       <div className="wrap footerBottom"><span>By Erdoğan Gelinlik, Isparta</span><Metrics d={data}/><a href="/yonetim">Atölye girişi</a></div>

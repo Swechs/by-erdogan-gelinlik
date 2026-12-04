@@ -350,3 +350,52 @@ input[type=range] { padding: 0; min-height: 0; accent-color: var(--ink); border:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Visit strip: address, opening hours and contact side by side, separated by thin green rules. */
+.visitStrip { padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+.visitStrip > h2 { margin-bottom: clamp(1.8rem, 3vw, 2.8rem); }
+.visitCols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--green); }
+.visitCols > div { padding: 1.8rem 2rem 0 0; }
+.visitCols > div + div { padding-left: 2rem; border-left: 1px solid var(--line); }
+.visitCols h3 { font-size: 1.35rem; margin-bottom: .9rem; }
+.visitCols p { color: var(--ink-soft); margin-top: 0; }
+.visitCols a[href^=tel] { font: 400 clamp(1.5rem, 2.2vw, 2rem) var(--display); color: var(--ink); }
+.hours { border-collapse: collapse; width: 100%; max-width: 320px; font-size: .95rem; }
+.hours th { text-align: left; font-weight: 400; color: var(--ink-soft); padding: .28rem 0; }
+.hours td { text-align: right; padding: .28rem 0; }
+.hours tr:last-child td { color: var(--green-deep); }
+.linkcol { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+
+/* FAQ: native details/summary, so it works without JavaScript and reads well to search engines. */
+.faq { border-top: 1px solid var(--line); max-width: 920px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.25rem 0; font: 400 clamp(1.2rem, 1.8vw, 1.5rem)/1.3 var(--display); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 14px; height: 14px; background: linear-gradient(var(--green-deep), var(--green-deep)) center / 14px 1.5px no-repeat, linear-gradient(var(--green-deep), var(--green-deep)) center / 1.5px 14px no-repeat; transition: transform .25s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 1.4rem; color: var(--ink-soft); max-width: 70ch; }
+.faqMore { margin-top: 2rem; color: var(--ink-soft); }
+.homeFaq { padding-top: 0; }
+.narrowPage { max-width: 1100px; }
+
+/* About */
+.aboutGrid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.aboutGrid h1 { font-size: clamp(3rem, 6vw, 6rem); }
+.aboutGrid > div > p:not(.lead) { color: var(--ink-soft); }
+.aboutActions { margin-top: 2rem; }
+.aboutPhoto { margin: 0; }
+.aboutPhoto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* Request form */
+textarea { resize: vertical; min-height: 96px; }
+.requestForm .fine { margin: 0; }
+.requestDone h2 { color: var(--green-deep); }
+
+@media (max-width: 760px) {
+  .visitCols { grid-template-columns: 1fr; }
+  .visitCols > div, .visitCols > div + div { padding: 1.5rem 0; border-left: 0; }
+  .visitCols > div + div { border-top: 1px solid var(--line); }
+  .aboutGrid { grid-template-columns: 1fr; }
+  .aboutPhoto { order: -1; }
+  .aboutPhoto img { aspect-ratio: 4 / 3; }
+}

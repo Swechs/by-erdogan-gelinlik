@@ -399,3 +399,6 @@ textarea { resize: vertical; min-height: 96px; }
   .aboutPhoto { order: -1; }
   .aboutPhoto img { aspect-ratio: 4 / 3; }
 }
+
+/* Admin login: keep the large heading clear of the sign-in panel. */
+.narrow h1 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }

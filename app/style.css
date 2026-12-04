@@ -157,6 +157,8 @@ em { font-style: italic; }
 .visitAddress { display: flex; gap: .8rem; color: var(--silk) !important; }
 .visitAddress svg { flex: none; margin-top: .3rem; color: var(--champagne); }
 .visitInfo .buttons { margin-top: 1.8rem; }
+.visitHours { color: var(--silk) !important; }
+.visitHours a, .footBrand a[href^=tel], .visit a { text-decoration: underline; text-decoration-color: var(--champagne); text-underline-offset: 3px; }
 
 /* Footer */
 footer { background: var(--silk); border-top: 1px solid var(--line); padding-top: clamp(3rem, 5vw, 4.5rem); }

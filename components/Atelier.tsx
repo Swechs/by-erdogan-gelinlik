@@ -7,11 +7,12 @@ import Booking from './Booking';
 import Admin from './Admin';
 import TryOn from './TryOn';
 import {tryOnMode} from './tryOnRules';
+import {business} from '../lib/business';
 
 // tryOn: whether any model can be tried on; when false every try-on entry point is hidden.
 type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, open: (id?: string) => void, tryOn: boolean};
 
-const address = <>Yayla Mahallesi, Cumhuriyet Caddesi No. 25/3<br/>Merkez, Isparta</>;
+const address = <>{business.street}<br/>{business.district}, {business.city}</>;
 
 function Wordmark({light = false}: {light?: boolean}) {
   // Same mark as the original logo, in one tone to sit within the ivory/charcoal palette.
@@ -128,6 +129,7 @@ function Visit() {
       <h2>İlk provada buluşalım.</h2>
       <div className="visitInfo">
         <p className="visitAddress"><Icon name="pin"/><span>{address}</span></p>
+        <p className="visitHours">{business.hoursLabel}<br/><a href={'tel:' + business.phone}>{business.phoneLabel}</a></p>
         <p>Provalar randevuyla yapılır. Size uygun saati seçin, onayı biz iletelim.</p>
         <div className="buttons">
           <a href="/randevu" className="btn ivory">Prova randevusu al</a>
@@ -382,7 +384,7 @@ export default function Atelier({data, initialPath = '/'}: {data: Data, initialP
     <div id="icerik" tabIndex={-1}>{body}</div>
     <footer>
       <div className="wrap footerTop">
-        <div className="footBrand"><a href="/" className="brand"><Wordmark/></a><p>{address}</p></div>
+        <div className="footBrand"><a href="/" className="brand"><Wordmark/></a><p>{address}</p><p>{business.hoursLabel}<br/><a href={'tel:' + business.phone}>{business.phoneLabel}</a></p></div>
         <nav aria-label="Site"><a href="/koleksiyon">Koleksiyon</a><a href="/hikayeler">Atölye günlüğü</a><a href="/randevu">Prova randevusu</a><a href="/favoriler">Favoriler</a></nav>
         <nav aria-label="İletişim"><a href={ig} target="_blank" rel="noreferrer">Instagram</a><a href={wa} target="_blank" rel="noreferrer">WhatsApp</a><a href="/gizlilik">Gizlilik ve KVKK</a></nav>
       </div>

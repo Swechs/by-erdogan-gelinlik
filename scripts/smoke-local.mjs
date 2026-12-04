@@ -28,6 +28,7 @@ const day = new Date(Date.now() + (5 + Math.floor(Math.random() * 300)) * 864000
 const slot = t => new Date(`${day}T${t}:00+03:00`).toISOString();
 const [s1, s2, s3] = [slot('11:00'), slot('11:30'), slot('12:00')];
 let lookup = '', bookingId = '';
+const firstModel = (await (await fetch(base + '/api/catalog')).json()).models[0]?.id || '';
 
 await check('admin data is blocked without a session', async () => assert.equal((await call('admin')).status, 401));
 await check('wrong password is rejected', async () => assert.equal((await call('auth/login', {email, password: 'wrong-password'}, {auth: true})).status, 401));
@@ -51,7 +52,7 @@ await check('admin opens three slots', async () => {
   const slots = (await call('slots')).json.slots;
   for (const start of [s1, s2, s3]) assert.ok(slots.includes(start));
 });
-const form = (start, request) => ({name: 'Test', surname: 'Müşteri', phone: '05321234567', wedding: '', model: 'lale', start, notice: true, notify: false, request});
+const form = (start, request) => ({name: 'Test', surname: 'Müşteri', phone: '05321234567', wedding: '', model: firstModel, start, notice: true, notify: false, request});
 const key = crypto.randomUUID();
 await check('booking succeeds and returns a tracking code', async () => {
   const r = await call('book', form(s1, key));

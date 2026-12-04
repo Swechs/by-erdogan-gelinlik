@@ -4,6 +4,7 @@ export const business = {
   name: 'By Erdoğan Gelinlik',
   phone: '+905325122100',
   phoneLabel: '0532 512 21 00',
+  email: 'ispartaerdogangelinlik@gmail.com',
   street: 'Yayla Mahallesi, Cumhuriyet Caddesi No. 25/3',
   district: 'Merkez',
   city: 'Isparta',

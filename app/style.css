@@ -96,6 +96,15 @@ em { font-style: italic; }
 .place { font-size: .95rem; letter-spacing: .04em; color: var(--champagne); margin: 0 0 1.4rem; }
 .hero h1 { max-width: 11.5ch; font-size: clamp(3.3rem, 7.6vw, 8.4rem); line-height: .94; letter-spacing: -.025em; }
 .heroIntro { font-size: 1.08rem; max-width: 34ch; color: rgba(251, 248, 242, .86); margin: 1.6rem 0 2rem; }
+/* Wide screens: the portrait catalogue photograph keeps its full length on the right, text sits on charcoal. */
+@media (min-width: 1001px) {
+  .hero { background: #2a2622; }
+  .heroPhoto { left: auto; width: min(56%, 980px); object-position: 50% 22%; }
+  .heroShade { background: linear-gradient(90deg, #2a2622 0, #2a2622 calc(100% - min(56%, 980px)), rgba(42, 38, 34, .55) calc(100% - min(56%, 980px) + 1px), transparent calc(100% - min(56%, 980px) + 22%)), linear-gradient(180deg, rgba(30, 25, 20, .45), transparent 22%); }
+  .heroBody { padding-bottom: clamp(4rem, 12vh, 8rem); }
+  .hero h1 { max-width: 10ch; font-size: clamp(3.2rem, 4.9vw, 6.2rem); }
+  .heroBody > * { max-width: calc(100vw - min(56vw, 980px) - var(--gutter) * 2); }
+}
 @keyframes settle { from { transform: scale(1.07); opacity: .6; } to { transform: none; opacity: 1; } }
 @keyframes rise { from { transform: translateY(28px); } to { transform: none; } }
 

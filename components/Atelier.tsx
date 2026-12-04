@@ -35,7 +35,7 @@ function Card({m, favorites, toggle, size = 'regular'}: {m: Model, favorites: st
     </div>
     <a href={'/koleksiyon/' + m.id} className="modelLine">
       <h3>{m.name}</h3>
-      <span>{m.silhouette}, {m.fabric.toLocaleLowerCase('tr')}</span>
+      <span>{m.fabric ? m.silhouette + ', ' + m.fabric.toLocaleLowerCase('tr') : m.silhouette}</span>
     </a>
   </article>;
 }
@@ -72,7 +72,7 @@ function Home(a: Actions) {
   const [first, ...rest] = data.models;
   return <main>
     <section className="hero">
-      <img className="heroPhoto" fetchPriority="high" src={src(data.content.hero)} alt="Pencereden gelen ışıkta fildişi gelinlik ve uzun saten kuyruk"/>
+      <img className="heroPhoto" fetchPriority="high" src={src(data.content.hero)} alt="By Erdoğan koleksiyonundan bir gelinlik"/>
       <div className="heroShade"/>
       <div className="heroBody">
         <p className="place">Gelinlik atölyesi, Isparta</p>
@@ -165,12 +165,19 @@ function Collection({saved = false, ...a}: Actions & {saved?: boolean}) {
 function Product({m, ...a}: Actions & {m: Model}) {
   const [n, setN] = useState(0);
   const liked = a.favorites.includes(m.id);
-  const views = ['önden görünüm', 'arkadan görünüm', 'detay'];
+  // AI-dressed models: front, half profile, side, back, then the dress's own store photo.
+  const views = m.aiVisuals
+    ? [...m.images.slice(0, -1).map((_, i) => ['önden görünüm', 'yarım profil', 'yandan görünüm', 'arkadan görünüm'][i] || 'görsel ' + (i + 1)), 'mağaza fotoğrafı']
+    : ['önden görünüm', 'arkadan görünüm', 'detay'];
+  const isStorePhoto = !!m.aiVisuals && n === m.images.length - 1;
   return <main className="wrap innerPage">
     <a className="crumb" href="/koleksiyon">Koleksiyona dön</a>
     <div className="productGrid">
       <div className="productMedia">
-        <div className="largePhoto"><img src={src(m.images[n] || m.images[0])} alt={m.name + ', ' + (views[n] || 'görsel ' + (n + 1))}/></div>
+        <div className={'largePhoto' + (isStorePhoto ? ' store' : '')}>
+          <img src={src(m.images[n] || m.images[0])} alt={m.name + ', ' + (views[n] || 'görsel ' + (n + 1))}/>
+          {isStorePhoto && <span className="tag">Mağazadaki gelinlik</span>}
+        </div>
         {m.images.length > 1 && <div className="gallery">
           {m.images.map((im, i) => <button aria-pressed={i === n} aria-label={views[i] || 'Görsel ' + (i + 1)} key={im + i} onClick={() => setN(i)}><img src={src(im)} alt=""/></button>)}
         </div>}
@@ -181,9 +188,9 @@ function Product({m, ...a}: Actions & {m: Model}) {
         <p className="lead">{m.description}</p>
         <dl>
           <div><dt>Silüet</dt><dd>{m.silhouette}</dd></div>
-          <div><dt>Kumaş</dt><dd>{m.fabric}</dd></div>
-        </dl>
+          {m.fabric && <div><dt>Kumaş</dt><dd>{m.fabric}</dd></div>}        </dl>
         {m.concept && <p className="hint">Bu görseller bir tasarım konseptini gösterir. Provanızda stil referansı olarak kullanabilirsiniz.</p>}
+        {m.aiVisuals && <p className="hint">Manken üzerindeki görseller, gelinliğin gerçek fotoğrafından yapay zekâ ile hazırlanmıştır. Gelinliğin mağazadaki hâlini galerinin son karesinde görebilirsiniz. Kumaş ve ölçü ayrıntılarını provada birlikte inceleyelim.</p>}
         <div className="stack actions">
           <button className="btn dark" onClick={() => a.open(m.id)}>Üzerimde gör</button>
           <a href={'/randevu?model=' + m.id} className="btn line">Bu model için randevu al</a>

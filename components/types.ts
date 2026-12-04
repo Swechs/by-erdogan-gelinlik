@@ -1,4 +1,4 @@
-export type Model={id:string,name:string,silhouette:string,fabric:string,description:string,images:string[],concept:boolean,tryOn:boolean};
+export type Model={id:string,name:string,silhouette:string,fabric:string,description:string,images:string[],concept:boolean,tryOn:boolean,aiVisuals?:boolean};
 export type Story={id:string,title:string,category:string,image:string,intro:string,body:string,permission?:boolean};
 export type Content={hero:string,stories:Story[]};
 export type Data={freeTryOn?:boolean,models:Model[],content:Content,tryOn:boolean,bookingReady:boolean,notifications:boolean,preview:boolean,transfer:string,controller:string,privacyEmail:string,analytics:{ga:string,pixel:string}};

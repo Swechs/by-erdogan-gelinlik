@@ -8,6 +8,11 @@
   "observability": {"enabled": true},
   "workers_dev": true,
   "preview_urls": false,
+  // The site's own domain (zone managed in Cloudflare since 4 December 2026).
+  "routes": [
+    {"pattern": "byerdogangelinlik.com", "custom_domain": true},
+    {"pattern": "www.byerdogangelinlik.com", "custom_domain": true}
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -21,6 +26,8 @@
     // Daily cap on paid AI try-ons across all visitors (cost control).
     "TRYON_DAILY_LIMIT": "10",
     // Virtual try-on is switched off: hides every try-on entry point on the site.
-    "FREE_TRYON": "off"
+    "FREE_TRYON": "off",
+    // Public address used for canonical links, sitemap and structured data.
+    "SITE_URL": "https://byerdogangelinlik.com"
   }
 }

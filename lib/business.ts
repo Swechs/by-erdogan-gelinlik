@@ -9,8 +9,9 @@ export const business = {
   city: 'Isparta',
   postalCode: '32100',
   instagram: 'https://www.instagram.com/_by_erdogan/',
+  facebook: 'https://www.facebook.com/Ispartaerdogangelinlik',
   // Services as the business lists them on its Google profile.
-  services: ['özel dikim gelinlik', 'nişanlık', 'kaftan', 'kınalık', 'abiye', 'damatlık'],
+  services: ['özel dikim gelinlik', 'özel dikim nişanlık', 'kaftan', 'kınalık', 'abiye', 'damatlık', 'smokin', 'takım elbise'],
   hours: [
     {days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:30', closes: '18:00'}
   ],

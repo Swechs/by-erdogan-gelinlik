@@ -23,7 +23,7 @@ function Wordmark() {
 const directions = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(business.name + ' ' + business.city);
 
 function Services() {
-  const names = ['Gelinlik', 'Nişanlık', 'Kaftan', 'Kınalık', 'Abiye', 'Damatlık'];
+  const names = ['Gelinlik', 'Nişanlık', 'Kaftan', 'Kınalık', 'Abiye', 'Damatlık', 'Smokin', 'Takım elbise'];
   return <section className="services" aria-labelledby="servicesTitle">
     <div className="wrap servicesInner">
       <div>

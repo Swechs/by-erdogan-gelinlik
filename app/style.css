@@ -166,7 +166,7 @@ em { font-style: italic; }
 .services { background: var(--mist); padding-block: clamp(3.5rem, 7vw, 6.5rem); }
 .servicesInner { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .services p { color: var(--ink-soft); }
-.services ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.services ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
 .services li { font: 400 clamp(1.5rem, 2.4vw, 2.2rem)/1.1 var(--display); padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
 .services li::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-bottom: .7rem; }
 .visitHours { color: var(--white) !important; }

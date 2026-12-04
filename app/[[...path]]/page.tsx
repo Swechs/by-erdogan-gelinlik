@@ -54,7 +54,7 @@ function structuredData(d: Data, section: string, id?: string) {
     logo: absolute('/images/logo-green.png'),
     address: {'@type': 'PostalAddress', streetAddress: business.street, addressLocality: business.district, addressRegion: business.city, postalCode: business.postalCode, addressCountry: 'TR'},
     openingHoursSpecification: business.hours.map(h => ({'@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes})),
-    sameAs: [business.instagram],
+    sameAs: [business.instagram, business.facebook],
     hasMap: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(business.name + ' ' + business.city),
     areaServed: {'@type': 'City', name: business.city},
     knowsAbout: ['gelinlik', 'özel dikim gelinlik', 'nişanlık', 'kaftan', 'kınalık', 'abiye', 'damatlık'],

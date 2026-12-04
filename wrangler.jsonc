@@ -21,6 +21,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Cloudflare Email Sending: new-booking notices from randevu@byerdogangelinlik.com.
+  "send_email": [{"name": "EMAIL", "remote": true}],
   "r2_buckets": [{"binding": "BUCKET", "bucket_name": "by-erdogan-gelinlik-media"}],
   "vars": {
     // Daily cap on paid AI try-ons across all visitors (cost control).

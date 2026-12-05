@@ -150,9 +150,9 @@ function Home(a: Actions) {
   const {data, open} = a;
   const story = data.content.stories[0];
   return <main>
-    <section className="hero">
+    <section className={data.content.heroVideo ? 'hero hasVideo' : 'hero'}>
       {data.content.heroVideo
-        ? <video className="heroPhoto" src={src(data.content.heroVideo)} poster={src(data.content.hero)} autoPlay muted loop playsInline preload="metadata" aria-label="By Erdoğan tanıtım videosu"/>
+        ? <video className="heroPhoto" src={src(data.content.heroVideo)} poster={src(data.content.heroPoster || data.content.hero)} autoPlay muted loop playsInline preload="metadata" aria-label="By Erdoğan tanıtım videosu"/>
         : <img className="heroPhoto" fetchPriority="high" src={src(data.content.hero)} alt="By Erdoğan koleksiyonundan bir gelinlik"/>}
       <div className="heroShade"/>
       <div className="heroBody">

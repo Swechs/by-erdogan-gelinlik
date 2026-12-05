@@ -413,5 +413,10 @@ textarea { resize: vertical; min-height: 96px; }
 .sliderBtn:hover:not(:disabled) { background: var(--green-deep); }
 .sliderBtn:disabled { opacity: .25; }
 video.heroPhoto { object-fit: cover; }
+/* Landscape store video: full-bleed on every screen, text kept legible with a left and bottom shade. */
+.hero.hasVideo .heroPhoto { left: 0; width: 100%; object-position: 50% 50%; }
+.hero.hasVideo .heroShade { background: linear-gradient(90deg, rgba(6, 36, 12, .74), rgba(6, 36, 12, .3) 42%, transparent 66%), linear-gradient(0deg, rgba(6, 36, 12, .5), transparent 38%), linear-gradient(180deg, rgba(6, 36, 12, .6), transparent 20%); }
+@media (min-width: 1001px) { .hero.hasVideo .heroBody > * { max-width: 46rem; } }
+@media (max-width: 760px) { .hero.hasVideo .heroShade { background: linear-gradient(0deg, rgba(6, 36, 12, .88), rgba(6, 36, 12, .5) 42%, rgba(6, 36, 12, .08) 70%, rgba(6, 36, 12, .5)); } }
 @media (max-width: 1000px) { .sliderTrack { grid-auto-columns: calc((100% - 1.2rem) / 2.3); } }
 @media (max-width: 760px) { .sliderTrack { grid-auto-columns: 78%; gap: .8rem; } .sliderNav { display: none; } }

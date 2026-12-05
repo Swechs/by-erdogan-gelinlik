@@ -22,3 +22,17 @@ export const about = {
     'Sitemizdeki koleksiyonda her modelin mağazadaki gerçek fotoğrafını ve manken üzerindeki görünümünü bulabilirsiniz. Beğendiğiniz modelin kodunu not alın, provaya gelirken birlikte bakalım.'
   ]
 };
+
+// Five-star reviews copied word for word from the atelier's public Google Maps listing (checked 5 December 2026).
+// Only first name and surname initial are shown. Update the rating and count when the profile changes.
+export const googleReviews = {
+  rating: '4,4',
+  count: 81,
+  url: 'https://maps.google.com/?cid=6516299825085946883',
+  items: [
+    {name: 'Ayşenur K.', when: '3 ay önce', text: 'O kadar çok çeşit var ki. Her zevke hitap edeceğini düşünüyorum. Ben denediğim ilk gelinliği kiraladım. Çalışanlar güler yüzlü ve eğlencelilerdi. Sırf para kazanmak için size yakışmayan şeyi yakışmış gibi göstermiyorlar. Düğünden önce teslim alma, düğünden sonra teslim etme sürecinde de çok kolaylık sağladılar.'},
+    {name: 'İrem C.', when: 'bir ay önce', text: 'Gelinliğim o kadar güzeldi ki… özellikle Gözde hanıma çok teşekkür ederim benimle inanılmaz güzel ilgilendi ve gelinliğimin üzerine harika eklemeler yaptı.. iyi ki burayı tercih etmişim'},
+    {name: 'Buse E.', when: '2 ay önce', text: 'Gelinliğimi burdan aldık mağazada herkesin zevkine hitap edebilecek bir sürü güzel model var ama benim gelinliğim de gerçekten efsaneydi… Ayşegül ablanın tüm süreç boyunca ilgi alakası çok güzeldi… çok memnun kaldım, elinize emeğinize sağlık gerçekten çok teşekkür ederim'},
+    {name: 'Melek Ü.', when: '5 ay önce', text: 'Nişanımda çok güzel ilgilendiler güler yüzleriyle olsun sorunsuz geçti her şey mükemmel biryer'}
+  ]
+};

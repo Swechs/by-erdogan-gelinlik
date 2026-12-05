@@ -8,7 +8,7 @@ import Admin from './Admin';
 import TryOn from './TryOn';
 import {tryOnMode} from './tryOnRules';
 import {business} from '../lib/business';
-import {faqs, about} from '../lib/content';
+import {faqs, about, googleReviews} from '../lib/content';
 
 // tryOn: whether any model can be tried on; when false every try-on entry point is hidden.
 type Actions = {data: Data, favorites: string[], toggle: (id: string) => void, open: (id?: string) => void, tryOn: boolean};
@@ -32,6 +32,22 @@ function Services() {
       </div>
       <ul>{names.map(n => <li key={n}>{n}</li>)}</ul>
     </div>
+  </section>;
+}
+
+// Real Google reviews, word for word; see lib/content.ts.
+function Reviews() {
+  const g = googleReviews;
+  return <section className="wrap section reviews" aria-labelledby="reviewsTitle">
+    <div className="sectionHead">
+      <div><h2 id="reviewsTitle">Gelinlerimiz ne diyor?</h2><p className="reviewScore"><span aria-hidden="true">★</span> Google’da {g.rating} puan · {g.count} yorum</p></div>
+      <a className="under" href={g.url} target="_blank" rel="noreferrer">Tüm yorumlar Google’da</a>
+    </div>
+    <ul className="reviewList">{g.items.map(r => <li key={r.name}>
+      <p className="stars" aria-label="5 yıldız">★★★★★</p>
+      <blockquote>{r.text}</blockquote>
+      <p className="reviewBy">{r.name} · {r.when}, Google</p>
+    </li>)}</ul>
   </section>;
 }
 
@@ -206,10 +222,7 @@ function Home(a: Actions) {
 
     <Services/>
 
-    <section className="wrap section homeFaq" aria-labelledby="homeFaqTitle">
-      <div className="sectionHead"><h2 id="homeFaqTitle">Sıkça sorulanlar</h2><a className="under" href="/sss">Tüm sorular</a></div>
-      <FaqList items={faqs.slice(0, 4)}/>
-    </section>
+    <Reviews/>
 
     <section className="editorial">
       <div className="edPhoto">{data.content.fittingVideo

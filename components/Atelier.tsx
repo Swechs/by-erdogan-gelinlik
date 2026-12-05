@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {Data, Model, Story} from './types';
 import {src, event, wa, ig} from './types';
 import Icon from './Icons';
@@ -122,13 +122,38 @@ function About() {
   </main>;
 }
 
+// Horizontal, swipeable collection: scroll-snap on touch, arrow buttons on desktop.
+function Slider(a: Actions) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({start: true, end: false});
+  const update = () => {
+    const el = track.current;
+    if (el) setEdge({start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8});
+  };
+  useEffect(update, []);
+  const move = (dir: number) => {
+    const el = track.current;
+    if (el) el.scrollBy({left: dir * el.clientWidth * .85, behavior: 'smooth'});
+  };
+  return <div className="slider">
+    <div className="sliderTrack" ref={track} onScroll={update} role="region" aria-label="Gelinlik koleksiyonu" tabIndex={0}>
+      {a.data.models.map(m => <div className="slide" key={m.id}><Card m={m} {...a}/></div>)}
+    </div>
+    <div className="sliderNav">
+      <button className="sliderBtn" aria-label="Önceki modeller" disabled={edge.start} onClick={() => move(-1)}>‹</button>
+      <button className="sliderBtn" aria-label="Sonraki modeller" disabled={edge.end} onClick={() => move(1)}>›</button>
+    </div>
+  </div>;
+}
+
 function Home(a: Actions) {
   const {data, open} = a;
   const story = data.content.stories[0];
-  const [first, ...rest] = data.models;
   return <main>
     <section className="hero">
-      <img className="heroPhoto" fetchPriority="high" src={src(data.content.hero)} alt="By Erdoğan koleksiyonundan bir gelinlik"/>
+      {data.content.heroVideo
+        ? <video className="heroPhoto" src={src(data.content.heroVideo)} poster={src(data.content.hero)} autoPlay muted loop playsInline preload="metadata" aria-label="By Erdoğan tanıtım videosu"/>
+        : <img className="heroPhoto" fetchPriority="high" src={src(data.content.hero)} alt="By Erdoğan koleksiyonundan bir gelinlik"/>}
       <div className="heroShade"/>
       <div className="heroBody">
         <p className="place">Gelinlik atölyesi, Isparta</p>
@@ -149,10 +174,7 @@ function Home(a: Actions) {
         <h2 id="seckiTitle">Koleksiyon</h2>
         <a className="under" href="/koleksiyon">Tüm modeller</a>
       </div>
-      {first ? <div className="showcase">
-        <Card m={first} {...a} size="feature"/>
-        {rest.slice(0, 2).map(m => <Card key={m.id} m={m} {...a}/>)}
-      </div> : <p>Güncel koleksiyonu atölyede keşfedebilirsiniz.</p>}
+      {data.models.length ? <Slider {...a}/> : <p>Güncel koleksiyonu atölyede keşfedebilirsiniz.</p>}
       <ConceptNote models={data.models}/>
     </section>
 

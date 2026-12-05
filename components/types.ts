@@ -1,6 +1,6 @@
 export type Model={id:string,name:string,silhouette:string,fabric:string,description:string,images:string[],concept:boolean,tryOn:boolean,aiVisuals?:boolean};
 export type Story={id:string,title:string,category:string,image:string,intro:string,body:string,permission?:boolean};
-export type Content={hero:string,heroVideo?:string,heroPoster?:string,stories:Story[]};
+export type Content={hero:string,heroVideo?:string,heroPoster?:string,fittingVideo?:string,fittingPoster?:string,stories:Story[]};
 export type Data={freeTryOn?:boolean,models:Model[],content:Content,tryOn:boolean,bookingReady:boolean,notifications:boolean,preview:boolean,transfer:string,controller:string,privacyEmail:string,analytics:{ga:string,pixel:string}};
 export type Booking={id:string,name:string,phone:string,model:string,start:string,wedding:string,status:string,notify:number,delivery:string|null};
 export type Dashboard={settings?:{controller:string,privacyEmail:string,transfer:string},models:Model[],content:Content,slots:{start:string,enabled:number}[],available:string[],bookings:Booking[],usage:{day:string,tries:number}[],tryOn:boolean,notifications:boolean,emailNotifications?:boolean,bookingsEnabled:boolean};

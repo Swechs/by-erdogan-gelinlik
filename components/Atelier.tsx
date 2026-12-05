@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type PointerEvent} from 'react';
 import type {Data, Model, Story} from './types';
 import {src, event, wa, ig} from './types';
 import Icon from './Icons';
@@ -40,13 +40,26 @@ function ConceptNote({models}: {models: Model[]}) {
   return <p className="conceptNote">Gördüğünüz modeller silüetleri tanıtmak için hazırlanmış konsept tasarımlardır; mağaza stoğunu temsil etmez. Güncel koleksiyonu atölyede birlikte keşfedebiliriz.</p>;
 }
 
+const angleNames = ['Önden', 'Yarım profil', 'Yandan', 'Arkadan'];
 function Card({m, favorites, toggle, size = 'regular'}: {m: Model, favorites: string[], toggle: (id: string) => void, size?: 'regular' | 'feature'}) {
   const liked = favorites.includes(m.id);
+  // AI-dressed models show their four angles; the extra images load only once the card is touched or hovered.
+  const angles = m.aiVisuals ? m.images.slice(0, 4) : [m.images[0]];
+  const [view, setView] = useState(0);
+  const [warm, setWarm] = useState(false);
+  const scrub = (e: PointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== 'mouse' || angles.length < 2) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setView(Math.min(angles.length - 1, Math.floor((e.clientX - r.left) / r.width * angles.length)));
+  };
   return <article className={'modelCard ' + size}>
-    <div className="modelPhoto">
-      <a href={'/koleksiyon/' + m.id} aria-label={m.name + ' modelini incele'}>
-        <img src={src(m.images[0])} alt={m.name + ', ' + m.silhouette.toLocaleLowerCase('tr') + ' gelinlik, önden görünüm'} loading="lazy"/>
+    <div className="modelPhoto" onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)} onTouchStart={() => setWarm(true)}>
+      <a href={'/koleksiyon/' + m.id} aria-label={m.name + ' modelini incele'} onPointerMove={scrub} onPointerLeave={() => setView(0)}>
+        {angles.map((im, i) => (i === 0 || warm) && <img key={im} className={i === view ? 'on' : ''} src={src(im)} alt={i === view ? m.name + ', ' + m.silhouette.toLocaleLowerCase('tr') + ' gelinlik, ' + angleNames[i].toLocaleLowerCase('tr') : ''} loading="lazy"/>)}
       </a>
+      {angles.length > 1 && <div className="angles" role="group" aria-label={m.name + ' açıları'}>
+        {angles.map((im, i) => <button key={im} aria-label={angleNames[i]} aria-pressed={i === view} onClick={() => { setWarm(true); setView(i); }}><span/></button>)}
+      </div>}
       {m.concept && <span className="tag">Konsept</span>}
       <button className={'heart' + (liked ? ' saved' : '')} aria-label={liked ? m.name + ' favorilerden çıkar' : m.name + ' favorilere ekle'} aria-pressed={liked} onClick={() => toggle(m.id)}>
         <Icon name="heart" filled={liked} size={18}/>
@@ -122,6 +135,19 @@ function About() {
   </main>;
 }
 
+// Silent looping video that only downloads and plays while it is on screen.
+function InViewVideo({src: path, poster, label}: {src: string, poster?: string, label: string}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) void v.play().catch(() => {}); else v.pause(); }, {threshold: .25});
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={src(path)} poster={poster ? src(poster) : undefined} muted loop playsInline preload="none" aria-label={label}/>;
+}
+
 // Horizontal, swipeable collection: scroll-snap on touch, arrow buttons on desktop.
 function Slider(a: Actions) {
   const track = useRef<HTMLDivElement>(null);
@@ -186,7 +212,9 @@ function Home(a: Actions) {
     </section>
 
     <section className="editorial">
-      <div className="edPhoto"><img src={src('/images/atelier.webp')} loading="lazy" alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken"/></div>
+      <div className="edPhoto">{data.content.fittingVideo
+        ? <InViewVideo src={data.content.fittingVideo} poster={data.content.fittingPoster} label="By Erdoğan mağaza turu"/>
+        : <img src={src('/images/atelier.webp')} loading="lazy" alt="Fildişi kumaş üzerinde kaplı düğmeler dikilirken"/>}</div>
       <div className="edText">
         {a.tryOn ? <>
           <h2>Gelinliği önce fotoğrafınızda görün.</h2>

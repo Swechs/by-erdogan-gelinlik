@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "by-erdogan-gelinlik",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {"directory": ".open-next/assets", "binding": "ASSETS"},
+  "observability": {"enabled": true},
+  "workers_dev": true,
+  "preview_urls": false,
+  // The site's own domain (zone managed in Cloudflare since 4 December 2026).
+  "routes": [
+    {"pattern": "byerdogangelinlik.com", "custom_domain": true},
+    {"pattern": "www.byerdogangelinlik.com", "custom_domain": true}
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "by-erdogan-gelinlik",
+      "database_id": "fd371496-7554-4146-a055-bbabbec6a7bb",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Cloudflare Email Sending: new-booking notices from randevu@byerdogangelinlik.com.
+  "send_email": [{"name": "EMAIL", "remote": true}],
+  "r2_buckets": [{"binding": "BUCKET", "bucket_name": "by-erdogan-gelinlik-media"}],
+  "vars": {
+    // Daily cap on paid AI try-ons across all visitors (cost control).
+    "TRYON_DAILY_LIMIT": "10",
+    // Virtual try-on is switched off: hides every try-on entry point on the site.
+    "FREE_TRYON": "off",
+    // Public address used for canonical links, sitemap and structured data.
+    "SITE_URL": "https://byerdogangelinlik.com"
+  }
+}

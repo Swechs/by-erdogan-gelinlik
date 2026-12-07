@@ -30,6 +30,11 @@
     // Virtual try-on is switched off: hides every try-on entry point on the site.
     "FREE_TRYON": "off",
     // Public address used for canonical links, sitemap and structured data.
-    "SITE_URL": "https://byerdogangelinlik.com"
+    "SITE_URL": "https://byerdogangelinlik.com",
+    // Google Ads account tag and conversion labels (account "mağaza"). Loaded only after the visitor allows measurement.
+    "GOOGLE_ADS_ID": "AW-1006062383",
+    "GOOGLE_ADS_BOOKING": "0i-XCNGNgccdEK-W3d8D",
+    "GOOGLE_ADS_WHATSAPP": "jYzcCNSNgccdEK-W3d8D",
+    "GOOGLE_ADS_PHONE": "lVxjCNeNgccdEK-W3d8D"
   }
 }

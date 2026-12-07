@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useRef, useState, type PointerEvent} from 'react';
 import type {Data, Model, Story} from './types';
-import {src, event, wa, ig} from './types';
+import {src, event, conversion, wa, ig} from './types';
 import Icon from './Icons';
 import Booking from './Booking';
 import Admin from './Admin';
@@ -390,7 +390,7 @@ function Privacy({d}: {d: Data}) {
     <p>Bu işlem sırasında fotoğrafınız yurt dışındaki bir sağlayıcıya aktarılır. Sıra, kullanım kotası ve hizmetin erişilebilirliği sağlayıcının koşullarına bağlıdır. <a className="under" href="https://huggingface.co/privacy" target="_blank" rel="noreferrer">Hugging Face gizlilik koşulları</a></p></> : <p>Sitede şu anda sanal deneme sunulmuyor; bu nedenle fotoğrafınız istenmez ve işlenmez.</p>}
     {d.transfer && <p>{d.transfer}</p>}
     <h2>WhatsApp ve ölçüm</h2>
-    <p>WhatsApp bağlantılarına dokunduğunuzda kendi WhatsApp uygulamanıza geçersiniz; mesajı siz gönderirsiniz. {d.notifications ? 'İsteğe bağlı WhatsApp bildirimini seçerseniz ad, telefon, prova saati ve durum onaylı bir şablonla Meta hizmetine iletilir.' : 'Otomatik WhatsApp bildirimi şu anda kullanılmıyor.'} Ölçüm etkinse Google Analytics ve Meta Pixel yalnızca izin vermeniz hâlinde yüklenir. Form alanları, takip kodu ve fotoğraflar ölçüm verisine eklenmez.</p>
+    <p>WhatsApp bağlantılarına dokunduğunuzda kendi WhatsApp uygulamanıza geçersiniz; mesajı siz gönderirsiniz. {d.notifications ? 'İsteğe bağlı WhatsApp bildirimini seçerseniz ad, telefon, prova saati ve durum onaylı bir şablonla Meta hizmetine iletilir.' : 'Otomatik WhatsApp bildirimi şu anda kullanılmıyor.'} Ölçüm etkinse Google Analytics, Google Ads dönüşüm etiketi ve Meta Pixel yalnızca izin vermeniz hâlinde yüklenir. Google Ads'e sadece randevu talebi gönderildiği ya da WhatsApp veya telefon bağlantısına dokunulduğu bilgisi iletilir; form alanları, takip kodu ve fotoğraflar ölçüm verisine eklenmez.</p>
     <h2>Haklarınız</h2>
     <p>KVKK’nın 11. maddesi kapsamında verinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, amaca uygun kullanımı ve aktarılan alıcıları öğrenebilir, düzeltme veya silme talebinde bulunabilirsiniz. Düzeltme ve silme işlemlerinin alıcılara bildirilmesini isteyebilir, otomatik analizden doğan aleyhinize bir sonuca itiraz edebilir ve hukuka aykırı işlem nedeniyle zararınızın giderilmesini talep edebilirsiniz. Başvurunuzu yukarıdaki veri sorumlusuna iletebilirsiniz.</p>
     <p><a className="under" href="https://www.kvkk.gov.tr/Icerik/2033/Aydinlatma-Yukumlulugu-" target="_blank" rel="noreferrer">KVKK aydınlatma yükümlülüğü</a></p>
@@ -404,12 +404,14 @@ function Metrics({d}: {d: Data}) {
     if (choice !== 'yes' || d.preview) return;
     const w = window as any;
     const script = (url: string) => { const s = document.createElement('script'); s.src = url; s.async = true; document.head.appendChild(s); };
-    if (d.analytics.ga && !w.gtag) {
+    const ads = d.analytics.ads;
+    if ((d.analytics.ga || ads) && !w.gtag) {
       w.dataLayer = w.dataLayer || [];
       w.gtag = function () { w.dataLayer.push(arguments); };
       w.gtag('js', new Date());
-      w.gtag('config', d.analytics.ga, {page_location: location.origin + location.pathname});
-      script('https://www.googletagmanager.com/gtag/js?id=' + d.analytics.ga);
+      if (d.analytics.ga) w.gtag('config', d.analytics.ga, {page_location: location.origin + location.pathname});
+      if (ads) { w.__ads = ads; w.gtag('config', ads.id); }
+      script('https://www.googletagmanager.com/gtag/js?id=' + (d.analytics.ga || ads!.id));
     }
     if (d.analytics.pixel && !w.fbq) {
       const fb: any = function (...args: any[]) { fb.callMethod ? fb.callMethod(...args) : fb.queue.push(args); };
@@ -418,12 +420,25 @@ function Metrics({d}: {d: Data}) {
       script('https://connect.facebook.net/en_US/fbevents.js');
     }
   }, [choice, d]);
-  if (!d.analytics.ga && !d.analytics.pixel) return null;
+  // WhatsApp and phone links anywhere on the site count as Google Ads conversions (only after consent).
+  useEffect(() => {
+    if (choice !== 'yes' || !d.analytics.ads) return;
+    const click = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href]');
+      const href = a?.getAttribute('href') || '';
+      if (href.startsWith('https://wa.me/')) conversion('whatsapp');
+      else if (href.startsWith('tel:')) conversion('phone');
+    };
+    document.addEventListener('click', click, true);
+    return () => document.removeEventListener('click', click, true);
+  }, [choice, d]);
+  const tools = [d.analytics.ga && 'Google Analytics', d.analytics.ads && 'Google Ads', d.analytics.pixel && 'Meta Pixel'].filter(Boolean) as string[];
+  if (!tools.length) return null;
   function select(v: string) { try { localStorage.setItem('be:measure', v); } catch {} setChoice(v); if (v === 'no') location.reload(); }
   return choice
     ? <button className="footLink" onClick={() => setChoice('')}>Çerez tercihleri</button>
     : <div className="cookie" role="dialog" aria-label="Çerez tercihi">
-      <p>Site kullanımını ölçmek için isteğe bağlı Google Analytics ve Meta Pixel çerezlerine izin verir misiniz?</p>
+      <p>Site kullanımını ve reklamlarımızın sonuçlarını ölçmek için isteğe bağlı {tools.join(', ').replace(/, ([^,]*)$/, ' ve $1')} çerezlerine izin verir misiniz?</p>
       <button onClick={() => select('no')}>Reddet</button>
       <button onClick={() => select('yes')}>İzin ver</button>
     </div>;
